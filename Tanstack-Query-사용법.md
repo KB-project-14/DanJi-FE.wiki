@@ -3,7 +3,7 @@ TanStack Query에서 `queryKey`는 쉽게 생각하면 **"데이터의 이름표
 
 ---
 
-## 1. 쿼리 키(Query Key)가 뭐야?
+## 1. 쿼리 키(Query Key)란?
 
 TanStack Query는 서버에서 가져오는 데이터를 **저장하고 관리**한다.<br/>
 이때 데이터가 여러 가지면 헷갈리기 때문에 각 데이터마다 *이름표*인 queryKey를 붙여서 구분하는 것!

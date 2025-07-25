@@ -102,7 +102,7 @@ const { data: studentDetail } = useQuery({
 4. Mutation은 수동 실행(예: 버튼 클릭 시)으로 트리거
 5. QueryKey로 통일된 키 사용 → 캐시 충돌 방지 & 유지보수 편리
 
-# useQuery – GET (데이터 가져오기)
+## useQuery – GET (데이터 가져오기)
 **역할**
 - 서버에서 데이터 가져올 때 사용
 - 컴포넌트 로드 시 자동 실행
@@ -127,7 +127,7 @@ const { data, isLoading, error } = useQuery({
 ```
 
 
-# useMutation - POST, PUT, PATCH (데이터 변경하기)
+## useMutation - POST, PUT, PATCH (데이터 변경하기)
 **역할**
 - 서버에 데이터를 추가, 수정, 삭제할 때 사용(즉, 데이터에 변경이 일어날 때)
 - 결과를 캐시하지 않는다 → 대신 성공 후 직접 쿼리 무효화(invalidate)나 리페치(refetch) 해줘야 함

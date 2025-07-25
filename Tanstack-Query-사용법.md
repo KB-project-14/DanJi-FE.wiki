@@ -29,7 +29,9 @@ TanStack Query는 서버에서 가져오는 데이터를 **저장하고 관리**
 
    * TanStack Query는 배열을 쓰는 걸 권장해.
      예: `['posts', postId]`, `['comments', { postId, page: 2 }]`
-**⚠️ 이때 키의 순서가 중요!! 아래 쿼리키들은 순서가 다르므로 모두 다르게 본다
+</br> 
+
+**⚠️ 이때 키의 순서가 중요!! 아래 쿼리키들은 순서가 다르므로 모두 다르게 본다**
 ```
 // An individual todo
 useQuery({ queryKey: ['todo', 5], ... })
@@ -93,49 +95,84 @@ const { data: studentDetail } = useQuery({
 
 ---
 # API 호출에서 사용하는 방법
+## 핵심 패턴 정리
+1. `useQuery` → GET 전용 (데이터 불러오기)
+2. `useMutation` → POST/PUT/PATCH/DELETE (데이터 변경)
+3. 변경 후 `invalidateQueries`로 캐시 무효화 하면 목록 자동 갱신 가능
+4. Mutation은 수동 실행(예: 버튼 클릭 시)으로 트리거
+5. QueryKey로 통일된 키 사용 → 캐시 충돌 방지 & 유지보수 편리
 
-## 서버 통신 훅에서 tanstack query 사용하는 예시
+# useQuery – GET (데이터 가져오기)
+**역할**
+- 서버에서 데이터 가져올 때 사용
+- 컴포넌트 로드 시 자동 실행
+- 결과를 **자동으로 캐싱(저장)** 하고, **리페치(새로고침)** 도 편하게 해줌
+- 주로 목록 조회, 상세 조회 같은 읽기 전용 요청에 사용
+
 ```vue
-// src/queries/students.ts
-import { useQuery } from '@tanstack/vue-query';
-import { QUERY_KEYS } from './QueryKey';
-import { fetchStudents, fetchStudentDetail } from '../api/students';
+import { useQuery } from '@tanstack/vue-query'
+import axios from 'axios'
 
-// 학생 목록 쿼리 훅
-export const useStudentsQuery = () =>
-  useQuery({
-    queryKey: QUERY_KEYS.STUDENTS,
-    queryFn: fetchStudents,
-  });
+const fetchStudents = async () => {
+  const { data } = await axios.get('/api/students')
+  return data
+}
 
-// 특정 학생 상세 쿼리 훅
-export const useStudentDetailQuery = (id: number) =>
-  useQuery({
-    queryKey: QUERY_KEYS.studentDetail(id),
-    queryFn: () => fetchStudentDetail(id),
-    enabled: !!id, // id가 있을 때만 실행
-  });
+// 쿼리 훅
+const { data, isLoading, error } = useQuery({
+  queryKey: ['students'],    // 캐싱용 이름표
+  queryFn: fetchStudents,    // 실제 데이터 가져오는 함수
+  staleTime: 1000 * 60,      // 1분 동안은 신선한 데이터로 취급(지나면 갱신)
+})
 ```
 
-## 뷰에서 tanstack query 사용하는 예시
+
+# useMutation - POST, PUT, PATCH (데이터 변경하기)
+**역할**
+- 서버에 데이터를 추가, 수정, 삭제할 때 사용(즉, 데이터에 변경이 일어날 때)
+- 결과를 캐시하지 않는다 → 대신 성공 후 직접 쿼리 무효화(invalidate)나 리페치(refetch) 해줘야 함
+- 주로 **폼 제출, 수정 버튼 클릭** 같은 동작에 사용
+
 ```vue
-<script setup lang="ts">
-import { useStudentsQuery } from '../queries/students';
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import axios from 'axios'
 
-const { data: students, isLoading, error } = useStudentsQuery();
-</script>
+const addStudent = async (newStudent: { name: string }) => {
+  const { data } = await axios.post('/api/students', newStudent)
+  return data
+}
 
-<template>
-  <div>
-    <h1>학생 목록</h1>
-    <div v-if="isLoading">불러오는 중...</div>
-    <div v-else-if="error">에러가 발생했어요</div>
-    <ul v-else>
-      <li v-for="student in students" :key="student.id">
-        {{ student.name }}
-      </li>
-    </ul>
-  </div>
-</template>
+// mutation 훅
+const queryClient = useQueryClient()
+
+const { mutate, isPending } = useMutation({
+  mutationFn: addStudent,          // POST 요청 실행
+  onSuccess: () => {
+    // 성공하면 students 쿼리 새로고침
+    queryClient.invalidateQueries({ queryKey: ['students'] })
+  },
+})
 ```
 
+**사용할 때**
+
+```vue
+<button @click="mutate({ name: '홍길동' })">학생 추가</button>
+```
+
+## useQuery + useMutation + invalidateQueries 예시
+
+```vue
+const queryClient = useQueryClient()
+
+const { data: students } = useQuery({ queryKey: ['students'], queryFn: fetchStudents })
+
+const { mutate: addStudent } = useMutation({
+  mutationFn: (newStudent) => axios.post('/api/students', newStudent),
+  onSuccess: () => {
+    // 학생 추가 후 목록 다시 불러오기
+    queryClient.invalidateQueries({ queryKey: ['students'] })
+  },
+})
+
+```

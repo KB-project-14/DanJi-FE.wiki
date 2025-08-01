@@ -11,9 +11,9 @@ app.use(VueQueryPlugin, {
 Vue에서 tanstack query를 사용하기 위해 필요한 설정들을 추가했습니다.
 
 ## src/types
-    - 각 뷰에서 필요한 타입들을 정의한 곳입니다.
-    - API 통신 과정에서 필요한 Request, Response 타입들도 여기에 정의해주시면 됩니다-!
-    - 예시
+   - 각 뷰에서 필요한 타입들을 정의한 곳입니다.
+   - API 통신 과정에서 필요한 Request, Response 타입들도 여기에 정의해주시면 됩니다-!
+   - 예시
 
         ```ts
             export interface RoomInfoType {
@@ -33,15 +33,16 @@ Vue에서 tanstack query를 사용하기 위해 필요한 설정들을 추가했
         ```
 
 ## src/api/api.ts
-    - api 통신에 필요한 공통 함수들을 적어놓았습니다!
-    - 각자 `.env`에 아래 내용을 넣어서 작업하시면 됩니다(아직은 로컬로 설정해서 작업하다가 나중에 배포 주소 넣어주면 될 것 같습니다)
+   - api 통신에 필요한 공통 함수들을 적어놓았습니다!
+   - 각자 `.env`에 아래 내용을 넣어서 작업하시면 됩니다(아직은 로컬로 설정해서 작업하다가 나중에 배포 주소 넣어주면 될 것 같습니다)
 
         ```
            VITE_APP_BASE_URL=http://localhost:5173/
 
         ```
-    - 현재 axios를 활용한 get, post, put, patch, del(delete) 공용 함수를 넣어놨습니다! 서버 관련 코드 작성하실 때 여기에서 불러와서 간단하게 아래처럼만 쓰시면 돼요
-        아래는 리액트 예제이기 때문에 구조만 참고하시면 됩니다-!
+   - 현재 axios를 활용한 get, post, put, patch, del(delete) 공용 함수를 넣어놨습니다! 서버 관련 코드 작성하실 때 여기에서 불러와서 간단하게 아래처럼만 쓰시면 돼요
+       아래는 리액트 예제이기 때문에 구조만 참고하시면 됩니다-!
+
         ```ts
         interface MyGiftResponse extends Response {
           data: MyGiftsType;
@@ -68,7 +69,9 @@ Vue에서 tanstack query를 사용하기 위해 필요한 설정들을 추가했
 
 ## src/api/queryClient.ts
     - TanStack Query의 전역 설정을 담당하는 파일입니다. 모든 API 요청의 캐싱, 에러 처리, 재시도 로직 등을 중앙에서 관리합니다.
+
 ### 1. ApiError 클래스
+
 ```typescript
 export class ApiError extends Error {
   constructor(
